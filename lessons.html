@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>區塊鏈模擬學習平台</title>
+    <meta name="description" content="用互動模擬快速掌握區塊鏈核心技術：節點與共識、加密貨幣、加密簽名、智能合約、NFT、DeFi、DAO、跨鏈、ZKP、L2。">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=Poppins:wght@400;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        #dapp h2 {
+            margin-bottom: 20px;
+        }
+
+        .scene-container {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            position: relative;
+            width: 100%;
+            height: 400px;
+        }
+
+        .actor {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            position: absolute;
+        }
+
+        .actor-label {
+            margin-top: 10px;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        #user-actor {
+            left: 50px;
+            bottom: 0;
+        }
+
+        .user-icon {
+            font-size: 70px;
+        }
+
+        #vending-machine {
+            width: 250px;
+            height: 350px;
+            background-color: #4a4a5c;
+            border-radius: 10px;
+            position: absolute;
+            left: 200px;
+            bottom: 0;
+            border: 5px solid #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 20px;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .screen {
+            width: 80%;
+            height: 150px;
+            background-color: #e0e0e0;
+            border: 2px solid #555;
+            border-radius: 5px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5em;
+            color: #2c3e50;
+            font-weight: bold;
+        }
+
+        .buy-button {
+            width: 80px;
+            height: 40px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.2s;
+        }
+
+        .buy-button:hover {
+            transform: scale(1.05);
+            background-color: #2980b9;
+        }
+
+        #smart-contract {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 20px;
+        }
+
+        #smart-contract-icon {
+            font-size: 50px;
+            color: #f1c40f;
+            animation: none;
+        }
+
+        #contract-state {
+            font-size: 0.9em;
+            color: #f1c40f;
+            margin-top: 5px;
+        }
+
+        #blockchain-chain {
+            display: flex;
+            position: absolute;
+            right: 0;
+            bottom: 0;
+            align-items: flex-end;
+        }
+
+        .block {
+            width: 60px;
+            height: 60px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 2px solid #00c6ff;
+            transform: rotate(45deg);
+            margin: -20px 0;
+            transition: transform 0.5s ease;
+            position: relative;
+            box-shadow: 0 0 10px rgba(0, 198, 255, 0.2);
+        }
+
+        .block:nth-child(2) {
+            transform: translateY(-30px) rotate(45deg);
+        }
+
+        .block:nth-child(3) {
+            transform: translateY(-60px) rotate(45deg);
+        }
+
+        .block:nth-child(4) {
+            transform: translateY(-90px) rotate(45deg);
+        }
+
+        .orb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            position: absolute;
+            display: none;
+            opacity: 0;
+        }
+
+        #transaction-orb {
+            background-color: #ffaa00;
+        }
+
+        #product-orb {
+            background-color: #2ecc71;
+        }
+
+        #status-display {
+            margin-top: 20px;
+            font-size: 1.1em;
+            font-style: italic;
+            height: 25px;
+            text-align: center;
+        }
+
+        /* 動畫效果 */
+        @keyframes rotate-gear {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes glow {
+            0% {
+                box-shadow: 0 0 10px #00c6ff;
+            }
+
+            50% {
+                box-shadow: 0 0 20px #00c6ff, 0 0 40px #0072ff;
+            }
+
+            100% {
+                box-shadow: 0 0 10px #00c6ff;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="stars" aria-hidden="true"></canvas>
+    <div class="cursor-glow" id="cursorGlow"></div>
+
+    <header class="navbar">
+        <div class="nav-wrap">
+            <div class="brand"><a href="index.html">區塊鏈模擬實戰</a></div>
+            <div class="nav-center">
+                <button class="burger" id="burger" aria-label="開啟選單">☰ 選單</button>
+                <ul class="menu" id="menu">
+                    <li>
+                        <a href="#" aria-haspopup="true" aria-expanded="false">基礎 <span class="arrow">▾</span></a>
+                        <div class="dropdown">
+                            <ul class="tech-list">
+                                <li class="tech-item">
+                                    <div class="tech-head" role="button" aria-expanded="false" tabindex="0">
+                                        <div class="tech-info">
+                                            <span class="dot"></span>
+                                            <span class="tech-name">節點與共識</span>
+                                        </div>
+                                        <span class="chev">▸</span>
+                                    </div>
+                                    <div class="tech-panel">
+                                        <div class="tech-actions">
+                                            <a class="link-btn" href="lessons.html#consensus">技術簡介</a>
+                                            <a class="start-btn" href="simulate-node.html">開始模擬</a>
+                                        </div>
+                                    </div>
+                                </li>
+
+                                <li class="tech-item">
+                                    <div class="tech-head" role="button" aria-expanded="false" tabindex="0">
+                                        <div class="tech-info">
+                                            <span class="dot"></span>
+                                            <span class="tech-name">加密貨幣</span>
+                                        </div>
+                                        <span class="chev">▸</span>
+                                    </div>
+                                    <div class="tech-panel">
+                                        <div class="tech-actions">
+                                            <a class="link-btn" href="lessons.html#cryptocurrency">技術簡介</a>
+                                            <a class="start-btn" href="simulate-cryptocurrency.html">開始模擬</a>
+                                        </div>
+                                    </div>
+                                </li>
+
+                                <li class="tech-item">
+                                    <div class="tech-head" role="button" aria-expanded="false" tabindex="0">
+                                        <div class="tech-info">
+                                            <span class="dot"></span>
+                                            <span class="tech-name">加密簽名</span>
+                                        </div>
+                                        <span class="chev">▸</span>
+                                    </div>
+                                    <div class="tech-panel">
+                                        <div class="tech-actions">
+                                            <a class="link-btn" href="lessons.html#signature">技術簡介</a>
+                                            <a class="start-btn" href="simulate-crypto.html">開始模擬</a>
+                                        </div>
+                                    </div>
+                                </li>
+
+                                <li class="tech-item">
+                                    <div class="tech-head" role="button" aria-expanded="false" tabindex="0">
+                                        <div class="tech-info">
+                                            <span class="dot"></span>
+                                            <span class="tech-name">挖礦（PoW）</span>
+                                        </div>
+                                        <span class="chev">▸</span>
+                                    </div>
+                                    <div class="tech-panel">
+                                        <div class="tech-actions">
+                                            <a class="link-btn" href="lessons.html#mining">技術簡介</a>
+                                            <a class="start-btn" href="simulate-mining.html">開始模擬</a>
+                                        </div>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </li>
+
+                    <li>
+                        <a href="#" aria-haspopup="true" aria-expanded="false">合約 / 應用 <span class="arrow">▾</span></a>
+                        <div class="dropdown">
+                            <ul class="tech-list">
+                                <li class="tech-item">
+                                    <div class="tech-head" role="button" aria-expanded="false" tabindex="0">
+                                        <div class="tech-info">
+                                            <span class="dot"></span>
+                                            <span class="tech-name">智能合約</span>
+                                        </div>
+                                        <span class="chev">▸</span>
+                                    </div>
+                                    <div class="tech-panel">
+                                        <div class="tech-actions">
+                                            <a class="link-btn" href="lessons.html#contract">技術簡介</a>
+                                            <a class="start-btn" href="simulate-contract.html">開始模擬</a>
+                                        </div>
+                                    </div>
+                                </li>
+
+                                <li class="tech-item">
+                                    <div class="tech-head" role="button" aria-expanded="false" tabindex="0">
+                                        <div class="tech-info">
+                                            <span class="dot"></span>
+                                            <span class="tech-name">NFT 鑄造</span>
+                                        </div>
+                                        <span class="chev">▸</span>
+                                    </div>
+                                    <div class="tech-panel">
+                                        <div class="tech-actions">
+                                            <a class="link-btn" href="lessons.html#nft">技術簡介</a>
+                                            <a class="start-btn" href="simulate-nft.html">開始模擬</a>
+                                        </div>
+                                    </div>
+                                </li>
+
+                                <li class="tech-item">
+                                    <div class="tech-head" role="button" aria-expanded="false" tabindex="0">
+                                        <div class="tech-info">
+                                            <span class="dot"></span>
+                                            <span class="tech-name">DApp 互動</span>
+                                        </div>
+                                        <span class="chev">▸</span>
+                                    </div>
+                                    <div class="tech-panel">
+                                        <div class="tech-actions">
+                                            <a class="link-btn" href="lessons.html#dapp">技術簡介</a>
+                                            <a class="start-btn" href="simulate-dapp.html">開始模擬</a>
+                                        </div>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </li>
+
+                    <li>
+                        <a href="#" aria-haspopup="true" aria-expanded="false">金融 / 治理 <span class="arrow">▾</span></a>
+                        <div class="dropdown">
+                            <ul class="tech-list">
+                                <li class="tech-item">
+                                    <div class="tech-head" role="button" aria-expanded="false" tabindex="0">
+                                        <div class="tech-info">
+                                            <span class="dot"></span>
+                                            <span class="tech-name">DeFi 流動性池</span>
+                                        </div>
+                                        <span class="chev">▸</span>
+                                    </div>
+                                    <div class="tech-panel">
+                                        <div class="tech-actions">
+                                            <a class="link-btn" href="lessons.html#defi">技術簡介</a>
+                                            <a class="start-btn" href="simulate-defi.html">開始模擬</a>
+                                        </div>
+                                    </div>
+                                </li>
+
+                                <li class="tech-item">
+                                    <div class="tech-head" role="button" aria-expanded="false" tabindex="0">
+                                        <div class="tech-info">
+                                            <span class="dot"></span>
+                                            <span class="tech-name">DAO 投票</span>
+                                        </div>
+                                        <span class="chev">▸</span>
+                                    </div>
+                                    <div class="tech-panel">
+                                        <div class="tech-actions">
+                                            <a class="link-btn" href="lessons.html#dao">技術簡介</a>
+                                            <a class="start-btn" href="simulate-dao.html">開始模擬</a>
+                                        </div>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </li>
+
+                    <li>
+                        <a href="#" aria-haspopup="true" aria-expanded="false">互操作 / 隱私 <span class="arrow">▾</span></a>
+                        <div class="dropdown">
+                            <ul class="tech-list">
+                                <li class="tech-item">
+                                    <div class="tech-head" role="button" aria-expanded="false" tabindex="0">
+                                        <div class="tech-info">
+                                            <span class="dot"></span>
+                                            <span class="tech-name">跨鏈橋</span>
+                                        </div>
+                                        <span class="chev">▸</span>
+                                    </div>
+                                    <div class="tech-panel">
+                                        <div class="tech-actions">
+                                            <a class="link-btn" href="lessons.html#bridge">技術簡介</a>
+                                            <a class="start-btn" href="simulate-bridge.html">開始模擬</a>
+                                        </div>
+                                    </div>
+                                </li>
+
+                                <li class="tech-item">
+                                    <div class="tech-head" role="button" aria-expanded="false" tabindex="0">
+                                        <div class="tech-info">
+                                            <span class="dot"></span>
+                                            <span class="tech-name">ZKP</span>
+                                        </div>
+                                        <span class="chev">▸</span>
+                                    </div>
+                                    <div class="tech-panel">
+                                        <div class="tech-actions">
+                                            <a class="link-btn" href="lessons.html#zkp">技術簡介</a>
+                                            <a class="start-btn" href="simulate-zkp.html">開始模擬</a>
+                                        </div>
+                                    </div>
+                                </li>
+
+                                <li class="tech-item">
+                                    <div class="tech-head" role="button" aria-expanded="false" tabindex="0">
+                                        <div class="tech-info">
+                                            <span class="dot"></span>
+                                            <span class="tech-name">預言機</span>
+                                        </div>
+                                        <span class="chev">▸</span>
+                                    </div>
+                                    <div class="tech-panel">
+                                        <div class="tech-actions">
+                                            <a class="link-btn" href="lessons.html#oracle">技術簡介</a>
+                                            <a class="start-btn" href="simulate-oracle.html">開始模擬</a>
+                                        </div>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </li>
+
+                    <li>
+                        <a href="#" aria-haspopup="true" aria-expanded="false">L2 / 通道 <span class="arrow">▾</span></a>
+                        <div class="dropdown">
+                            <ul class="tech-list">
+                                <li class="tech-item">
+                                    <div class="tech-head" role="button" aria-expanded="false" tabindex="0">
+                                        <div class="tech-info">
+                                            <span class="dot"></span>
+                                            <span class="tech-name">閃電網路</span>
+                                        </div>
+                                        <span class="chev">▸</span>
+                                    </div>
+                                    <div class="tech-panel">
+                                        <div class="tech-actions">
+                                            <a class="link-btn" href="lessons.html#lightning">技術簡介</a>
+                                            <a class="start-btn" href="simulate-lightning.html">開始模擬</a>
+                                        </div>
+                                    </div>
+                                </li>
+
+                                <li class="tech-item">
+                                    <div class="tech-head" role="button" aria-expanded="false" tabindex="0">
+                                        <div class="tech-info">
+                                            <span class="dot"></span>
+                                            <span class="tech-name">狀態通道</span>
+                                        </div>
+                                        <span class="chev">▸</span>
+                                    </div>
+                                    <div class="tech-panel">
+                                        <div class="tech-actions">
+                                            <a class="link-btn" href="lessons.html#channel">技術簡介</a>
+                                            <a class="start-btn" href="simulate-channel.html">開始模擬</a>
+                                        </div>
+                                    </div>
+                                </li>
+
+                                <li class="tech-item">
+                                    <div class="tech-head" role="button" aria-expanded="false" tabindex="0">
+                                        <div class="tech-info">
+                                            <span class="dot"></span>
+                                            <span class="tech-name">原子交換</span>
+                                        </div>
+                                        <span class="chev">▸</span>
+                                    </div>
+                                    <div class="tech-panel">
+                                        <div class="tech-actions">
+                                            <a class="link-btn" href="lessons.html#swap">技術簡介</a>
+                                            <a class="start-btn" href="simulate-swap.html">開始模擬</a>
+                                        </div>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+            <div></div>
+        </div>
+    </header>
+
+    <main class="page-content">
+        <section class="section" id="lesson-root">
+            <h1 id="lesson-title">技術簡介</h1>
+
+            <section id="empty" class="card" style="margin-top:12px;">
+                <p class="lead">請從首頁導覽列的「技術簡介」進入，或在網址後加 <code>?topic=consensus</code>。</p>
+            </section>
+
+            <section id="consensus" class="tech card" hidden>
+                <h2>節點與共識</h2>
+                <p>
+                    在去中心化的區塊鏈網路中，數以萬計的節點如何就交易的順序和區塊的最終狀態達成一致，並確保系統不受惡意攻擊，是區塊鏈最核心的挑戰。共識機制便是解決這一問題的關鍵協議，它讓網路中的所有參與者都能在不信任對手的情況下，達成可靠的協議。
+                </p>
+
+                <div class="topic">
+                    <h3>工作量證明（Proof of Work, PoW）</h3>
+                    <p>
+                        工作量證明是一種透過「算力競賽」來決定誰有權力打包新區塊的共識機制，最著名的例子是比特幣。它的運作原理是，礦工們需要投入大量的計算資源，去尋找一個符合特定條件的隨機數。第一個找到答案的礦工，就能獲得打包新區塊並獲得獎勵的權利。這種機制的**核心概念**包括：透過耗費算力來確保網路安全；網路會根據總算力動態調整計算難度，使出塊時間維持穩定；以及當出現分叉時，所有節點都會自動選擇累積最多工作量的那條鏈作為正統鏈。PoW
+                        的優點是歷史悠久，安全性經過長時間驗證，且抗審查性強。然而，它的缺點也很明顯：能源消耗巨大，交易吞吐量低，且算力集中於少數礦池，存在中心化風險。</p>
+                </div>
+
+                <div class="topic">
+                    <h3>權益證明（Proof of Stake, PoS）</h3>
+                    <p>權益證明是一種透過「質押代幣」來決定區塊生產者的共識機制。相較於 PoW 的能源密集，PoS
+                        更為高效和環保。其運作原理是，節點需要將一定數量的代幣鎖定在網路中，來取得成為區塊驗證者的資格。系統會根據質押的數量和時間，隨機選出一個驗證者來打包新區塊。這種機制的**核心概念**包括：參與者鎖定代幣作為擔保，如果行為不當，質押的代幣會被沒收；網路透過獎勵和懲罰來激勵誠實行為；以及交易一旦被確認，幾乎不可能被逆轉，提供了更強的交易確定性。PoS
+                        的優點是能源消耗極低，交易速度快，交易成本低廉。但它也存在一些潛在風險，例如代幣可能集中於少數人手中，導致中心化，並可能產生「富者愈富」的馬太效應。</p>
+                </div>
+
+                <div class="topic">
+                    <h3>實用拜占庭容錯（Practical Byzantine Fault Tolerance, PBFT）</h3>
+                    <p>
+                        實用拜占庭容錯是一種專為聯盟鏈或許可鏈設計的共識演算法，能在效率和去中心化之間取得平衡。它的運作原理是，在一個已知節點數量的網路中，每個節點都必須就交易順序達成協議。只要惡意節點數量不超過總數的三分之一，網路就能保持一致性。<strong>核心概念</strong>包括：即使網路中存在惡意或失效的節點，系統也能正常運作並達成共識；節點之間透過多輪投票來確認交易，以確保所有節點的狀態一致；以及定期對區塊進行最終確認，以減少重新驗證的開銷，提高效率。PBFT
+                        的優點是交易吞吐量高、延遲低，能即時確認交易，適用於對效率要求較高的企業級應用。然而，它的缺點是節點數量有限，中心化程度較高，因此不適用於大型公有鏈。</p>
+                </div>
+            </section>
+
+            <section id="cryptocurrency" class="tech card" hidden>
+                <h2>加密貨幣（UTXO / Account）</h2>
+                <p class="lead">資產表示、交易模型與手續費機制。</p>
+                <ul>
+                    <li>位址與金鑰、交易簽名</li>
+                    <li>找零與 nonce、基本防重放</li>
+                </ul>
+            </section>
+
+            <section id="signature" class="tech card" hidden>
+                <h2>加密簽名（公私鑰、數位簽章）</h2>
+                <p class="lead">身分驗證與不可否認性的基礎。</p>
+                <ul>
+                    <li>雜湊與訊息摘要</li>
+                    <li>ECDSA / Ed25519 驗簽流程</li>
+                </ul>
+            </section>
+
+            <section id="mining" class="tech card" hidden>
+                <h2>挖礦模擬（難度 / 產出速率）</h2>
+                <p class="lead">nonce 搜尋、目標門檻與期望出塊時間。</p>
+            </section>
+
+            <section id="dapp" class="tech card" hidden>
+                <h2>DApp 互動（自動販賣機模擬）</h2>
+                <p class="lead">這個動畫將 DApp 的運作流程比喻為「在公共自動販賣機上買可樂」，讓你輕鬆理解 DApp、智能合約與區塊鏈之間的關係。</p>
+
+                <div class="scene-container">
+                    <div class="actor" id="user-actor">
+                        <span class="user-icon">🧍‍♂️</span>
+                        <span class="actor-label">使用者 (你)</span>
+                    </div>
+                    <div id="vending-machine">
+                        <div class="screen" id="vending-screen">可樂 ($20)</div>
+                        <button class="buy-button" id="buy-button">購買</button>
+                        <div id="smart-contract">
+                            <span id="smart-contract-icon">⚙️</span>
+                            <span id="contract-state">庫存：5</span>
+                        </div>
+                    </div>
+                    <div class="actor" id="blockchain-chain">
+                        <div class="block" id="block-1"></div>
+                        <div class="block" id="block-2"></div>
+                        <div class="block" id="block-3"></div>
+                        <div class="block" id="block-4"></div>
+                        <span class="actor-label">區塊鏈網路 (公開帳本)</span>
+                    </div>
+                    <div class="orb" id="transaction-orb"></div>
+                    <div class="orb" id="product-orb"></div>
+                </div>
+                <div id="status-display">點擊「購買」按鈕開始</div>
+            </section>
+
+            <section id="contract" class="tech card" hidden>
+                <h2>智能合約（部署與呼叫、Gas 模擬）</h2>
+                <p class="lead">狀態變更、事件、Gas 成本與最佳化。</p>
+            </section>
+
+            <section id="nft" class="tech card" hidden>
+                <h2>NFT 與代幣化（ERC 標準、生成與轉移）</h2>
+                <p class="lead">ERC‑20 / 721 / 1155 的資料結構與流程。</p>
+            </section>
+
+            <section id="defi" class="tech card" hidden>
+                <h2>DeFi（流動性池、AMM、借貸、清算）</h2>
+                <p class="lead">定價曲線、IL、利率模型與清算邏輯。</p>
+            </section>
+
+            <section id="dao" class="tech card" hidden>
+                <h2>DAO 治理（提案、投票、權重）</h2>
+                <p class="lead">治理參數、快照、委託與執行。</p>
+            </section>
+
+            <section id="bridge" class="tech card" hidden>
+                <h2>跨鏈橋（鎖定/釋放、中繼）</h2>
+                <p class="lead">鎖鑄/燒釋、驗證模式與信任假設。</p>
+            </section>
+
+            <section id="zkp" class="tech card" hidden>
+                <h2>零知識證明（簡單 ZKP 驗證）</h2>
+                <p class="lead">Prover/Verifier、電路、SNARK/Plonk 基本概念。</p>
+            </section>
+
+            <section id="oracle" class="tech card" hidden>
+                <h2>預言機（鏈下資料上鏈）</h2>
+                <p class="lead">資料匯聚、喂價、去中心化報價與容錯。</p>
+            </section>
+
+            <section id="lightning" class="tech card" hidden>
+                <h2>閃電網路（通道建立與支付）</h2>
+                <p class="lead">多跳路由、HTLC、結算與關閉。</p>
+            </section>
+
+            <section id="channel" class="tech card" hidden>
+                <h2>狀態通道（雙方簽名更新）</h2>
+                <p class="lead">離鏈多輪互動、挑戰期、爭議解決。</p>
+            </section>
+
+            <section id="swap" class="tech card" hidden>
+                <h2>原子交換（HTLC）</h2>
+                <p class="lead">跨鏈或跨資產的原子性兌換流程。</p>
+            </section>
+        </section>
+    </main>
+
+
+    <footer>© 2025 區塊鏈模擬實戰學習平台｜由 徐文志團隊共同製作</footer>
+    <script src="script.js"></script>
+
+</body>
+
+</html>
